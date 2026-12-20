@@ -31,12 +31,16 @@ public class HttpAppServer {
         objectMapper.disable(com.fasterxml.jackson.databind.SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
         JsonResponder jsonResponder = new JsonResponder(objectMapper);
-
         HttpServer server = HttpServer.create(new InetSocketAddress(PORT), 0);
+        CorsFilter corsFilter = new CorsFilter(System.getenv("CORS_ORIGIN"), jsonResponder);
 
-        server.createContext("/auth/login", new AuthHandler(authenticationService, objectMapper, jsonResponder));
+        var authContext = server.createContext("/auth/login", new AuthHandler(authenticationService, objectMapper, jsonResponder));
+        authContext.getFilters().add(corsFilter);
+
         var profileContext = server.createContext("/profile", new ProfileHandler(roleDAO, jsonResponder));
+        profileContext.getFilters().add(corsFilter);
         profileContext.getFilters().add(new AuthenticationFilter(authenticationService, userDAO, jsonResponder));
+
         server.setExecutor(null);
         System.out.println("HTTP server running on: http://localhost:" + PORT);
         server.start();
