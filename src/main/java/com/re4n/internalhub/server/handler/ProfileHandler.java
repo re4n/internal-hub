@@ -24,13 +24,6 @@ public class ProfileHandler implements HttpHandler {
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
-        exchange.getResponseHeaders().set("Access-Control-Allow-Origin", "*");
-        exchange.getResponseHeaders().set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-        exchange.getResponseHeaders().set("Access-Control-Allow-Headers", "Content-Type, Authorization");
-        if ("OPTIONS".equalsIgnoreCase(exchange.getRequestMethod())) {
-            jsonResponder.sendEmpty(exchange, 204);
-            return;
-        }
 
         if(!"/profile".equals(exchange.getRequestURI().getPath())) {
             jsonResponder.sendError(exchange, new AppException(AppError.RESOURCE_NOT_FOUND));
