@@ -23,15 +23,6 @@ public class AuthenticationFilter extends Filter {
 
     @Override
     public void doFilter(HttpExchange exchange, Chain chain) throws IOException {
-        exchange.getResponseHeaders().set("Access-Control-Allow-Origin", "*");
-        exchange.getResponseHeaders().set("Access-Control-Allow-Methods", "GET, POST, OPTIONS, PUT, DELETE");
-        exchange.getResponseHeaders().set("Access-Control-Allow-Headers", "Content-Type, Authorization");
-
-        if ("OPTIONS".equalsIgnoreCase(exchange.getRequestMethod())) {
-            jsonResponder.sendEmpty(exchange, 204);
-            return;
-        }
-
         String authenticationHeader = exchange.getRequestHeaders().getFirst("Authorization");
 
         if(authenticationHeader == null ||!authenticationHeader.startsWith("Bearer ")) {
